@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Placar da Copa de Prompts</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Jura:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #020814;
+            --text: #f8fbff;
+            --muted: #a7c0e3;
+            --blue: #00a3ff;
+            --cyan: #19c2ff;
+            --green: #79ff2f;
+            --yellow: #ffd21f;
+            --red: #ff2d3f;
+            --panel: rgba(4, 13, 31, 0.68);
+            --border: rgba(129, 206, 255, 0.28);
+            --shadow: 0 28px 90px rgba(0, 115, 255, 0.25);
+            --glow-blue: inset 0 0 18px rgba(0, 163, 255, 0.14), 0 0 28px rgba(0, 163, 255, 0.28);
+            --glow-green: inset 0 0 18px rgba(121, 255, 47, 0.16), 0 0 28px rgba(121, 255, 47, 0.28);
+            --font-ui: "Jura", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            width: 100%;
+            max-width: 100%;
+            min-height: 100%;
+            overflow-x: hidden;
+            background: var(--bg);
+        }
+
+        body {
+            width: 100%;
+            max-width: 100%;
+            min-height: 100vh;
+            min-height: 100svh;
+            font-family: var(--font-ui);
+            background:
+                radial-gradient(circle at 8% 4%, rgba(0, 163, 255, 0.22), transparent 24%),
+                radial-gradient(circle at 92% 5%, rgba(0, 163, 255, 0.18), transparent 22%),
+                radial-gradient(circle at 22% 95%, rgba(121, 255, 47, 0.08), transparent 28%),
+                linear-gradient(180deg, rgba(2, 8, 20, 0.98), rgba(3, 11, 28, 0.96));
+            color: var(--text);
+            overflow-x: hidden;
+            overflow-y: auto;
+            overscroll-behavior-x: none;
+        }
+
+        body::before,
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body::before {
+            background:
+                linear-gradient(rgba(0, 132, 255, 0.16) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 132, 255, 0.14) 1px, transparent 1px);
+            background-size: 86px 86px;
+            transform: perspective(760px) rotateX(58deg) translateY(16%);
+            transform-origin: bottom;
+            opacity: 0.22;
+        }
+
+        body::after {
+            background:
+                radial-gradient(circle at 7% 12%, rgba(0, 143, 255, 0.44), transparent 12%),
+                radial-gradient(circle at 95% 12%, rgba(0, 143, 255, 0.44), transparent 12%),
+                linear-gradient(180deg, rgba(0, 3, 16, 0.36) 0%, rgba(1, 8, 26, 0.14) 44%, rgba(0, 6, 21, 0.5) 100%);
+            opacity: 0.72;
+            mix-blend-mode: screen;
+        }
+
+        .app {
+            position: relative;
+            z-index: 1;
+            width: min(1760px, calc(100% - 2rem));
+            margin: 0 auto;
+            padding: clamp(1rem, 2.6vh, 1.8rem) 0 clamp(1.8rem, 4vh, 3rem);
+        }
+
+        .topbar {
+            position: relative;
+            display: grid;
+            grid-template-columns: auto auto;
+            align-items: center;
+            justify-content: space-between;
+            gap: clamp(1rem, 2.2vw, 2.4rem);
+            min-height: clamp(5.5rem, 7vw, 7.1rem);
+            padding: clamp(0.9rem, 1.6vw, 1.45rem) clamp(1.2rem, 2.4vw, 2rem);
+            margin-bottom: clamp(1rem, 2.4vw, 1.75rem);
+            border: 2px solid rgba(0, 184, 255, 0.82);
+            background:
+                linear-gradient(135deg, rgba(0, 163, 255, 0.11), transparent 24%),
+                repeating-linear-gradient(135deg, rgba(129, 206, 255, 0.04) 0 1px, transparent 1px 7px),
+                rgba(3, 12, 30, 0.82);
+            box-shadow:
+                inset 0 0 0 1px rgba(117, 211, 255, 0.22),
+                inset 0 0 38px rgba(0, 163, 255, 0.12),
+                0 0 34px rgba(0, 132, 255, 0.38);
+            clip-path: polygon(1.1% 0, 98.9% 0, 100% 20%, 100% 80%, 98.9% 100%, 1.1% 100%, 0 80%, 0 20%);
+            backdrop-filter: blur(14px);
+        }
+
+        .topbar::before,
+        .topbar::after {
+            content: "";
+            position: absolute;
+            left: 14%;
+            right: 14%;
+            height: 2px;
+            pointer-events: none;
+            background: linear-gradient(90deg, transparent, rgba(25, 194, 255, 0.9), transparent);
+            box-shadow: 0 0 18px rgba(25, 194, 255, 0.72);
+        }
+
+        .topbar::before {
+            top: 0.45rem;
+        }
+
+        .topbar::after {
+            bottom: 0.35rem;
+            opacity: 0.54;
+        }
+
+        .brand-mini {
+            display: flex;
+            align-items: center;
+            gap: clamp(0.8rem, 1.5vw, 1.35rem);
+            color: var(--text);
+            font-size: clamp(1.05rem, 1.75vw, 1.75rem);
+            font-weight: 900;
+            letter-spacing: 0.34em;
+            text-transform: uppercase;
+            text-shadow: 0 0 12px rgba(92, 174, 255, 0.68);
+        }
+
+        .brand-mark {
+            display: block;
+            width: clamp(3.1rem, 4.6vw, 4.8rem);
+            height: auto;
+            filter:
+                brightness(0) invert(1)
+                drop-shadow(0 0 14px rgba(0, 163, 255, 0.72));
+            opacity: 0.94;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.7rem;
+            min-height: clamp(3rem, 4vw, 4rem);
+            padding: 0.7rem clamp(1rem, 2vw, 1.8rem);
+            border: 2px solid rgba(121, 255, 47, 0.86);
+            color: var(--green);
+            background: rgba(18, 45, 22, 0.58);
+            box-shadow: inset 0 0 18px rgba(121, 255, 47, 0.18), 0 0 24px rgba(121, 255, 47, 0.24);
+            clip-path: polygon(9% 0, 100% 0, 100% 74%, 91% 100%, 0 100%, 0 26%);
+            font-size: clamp(0.78rem, 1.05vw, 1.15rem);
+            font-weight: 900;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 99px;
+            background: var(--green);
+            box-shadow: 0 0 10px rgba(121, 255, 47, 0.82);
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: clamp(1rem, 2vw, 1.5rem);
+            align-items: start;
+        }
+
+        .main-grid.is-admin-mode {
+            grid-template-columns: minmax(0, 1fr) minmax(320px, 360px);
+        }
+
+        .main-grid.is-score-mode .scoreboard {
+            min-height: calc(100svh - 11.5rem);
+        }
+
+        .scoreboard {
+            position: relative;
+            padding: clamp(1.2rem, 2.1vw, 2rem);
+            border: 2px solid rgba(0, 163, 255, 0.82);
+            background:
+                radial-gradient(circle at 50% 0%, rgba(0, 163, 255, 0.18), transparent 26%),
+                repeating-linear-gradient(135deg, rgba(129, 206, 255, 0.035) 0 1px, transparent 1px 8px),
+                rgba(3, 12, 30, 0.86);
+            box-shadow:
+                inset 0 0 0 1px rgba(117, 211, 255, 0.18),
+                inset 0 0 54px rgba(0, 132, 255, 0.12),
+                0 0 46px rgba(0, 132, 255, 0.42);
+            clip-path: polygon(1.5% 0, 98.5% 0, 100% 4.5%, 100% 95.5%, 98.5% 100%, 1.5% 100%, 0 95.5%, 0 4.5%);
+            overflow: hidden;
+        }
+
+        .scoreboard::before,
+        .scoreboard::after {
+            content: "";
+            position: absolute;
+            inset: 0.55rem;
+            pointer-events: none;
+            border: 1px solid rgba(0, 163, 255, 0.42);
+            clip-path: polygon(1.2% 0, 98.8% 0, 100% 4.8%, 100% 95.2%, 98.8% 100%, 1.2% 100%, 0 95.2%, 0 4.8%);
+        }
+
+        .scoreboard::after {
+            inset: auto 17% 0.12rem 17%;
+            height: 3px;
+            border: 0;
+            background: linear-gradient(90deg, transparent, var(--blue), var(--cyan), transparent);
+            box-shadow: 0 0 20px rgba(25, 194, 255, 0.9);
+        }
+
+        .scoreboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: clamp(1rem, 2vw, 2rem);
+            padding: clamp(1.15rem, 2.1vw, 2.2rem) clamp(0.4rem, 1vw, 0.9rem) clamp(1.3rem, 2vw, 2rem);
+            border-bottom: 0;
+            background: transparent;
+        }
+
+        .scoreboard-header h2 {
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            font-size: clamp(2.1rem, 4vw, 4.7rem);
+            line-height: 1.04;
+            color: var(--text);
+            text-shadow: 0 0 18px rgba(0, 132, 255, 0.72), 0 0 3px rgba(255, 255, 255, 0.7);
+        }
+
+        .group-select {
+            display: flex;
+            align-items: center;
+            gap: clamp(0.75rem, 1.3vw, 1.2rem);
+            min-width: min(100%, 31rem);
+        }
+
+        label {
+            color: var(--muted);
+            font-size: clamp(0.74rem, 1vw, 1rem);
+            font-weight: 900;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            text-shadow: 0 0 12px rgba(0, 163, 255, 0.52);
+        }
+
+        select,
+        input {
+            width: 100%;
+            min-height: clamp(2.85rem, 3.3vw, 3.45rem);
+            padding: 0.7rem 1rem;
+            border: 1px solid rgba(121, 255, 47, 0.78);
+            background: rgba(2, 9, 23, 0.88);
+            color: var(--text);
+            font: inherit;
+            font-size: clamp(0.92rem, 1.1vw, 1.18rem);
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            outline: none;
+            box-shadow: inset 0 0 16px rgba(121, 255, 47, 0.1), 0 0 18px rgba(121, 255, 47, 0.12);
+            border-radius: 0;
+        }
+
+        select:focus,
+        input:focus {
+            border-color: var(--green);
+            box-shadow: inset 0 0 18px rgba(121, 255, 47, 0.14), 0 0 18px rgba(121, 255, 47, 0.22);
+        }
+
+        table {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 0.1rem;
+        }
+
+        th,
+        td {
+            padding: clamp(0.8rem, 1.25vw, 1.35rem) clamp(0.85rem, 1.8vw, 1.75rem);
+            text-align: left;
+            border-top: 1px solid rgba(0, 163, 255, 0.28);
+            border-bottom: 1px solid rgba(0, 163, 255, 0.28);
+            font-size: clamp(1rem, 1.4vw, 1.25rem);
+        }
+
+        th {
+            color: var(--green);
+            text-transform: uppercase;
+            letter-spacing: 0.16em;
+            font-size: clamp(0.78rem, 1vw, 1.1rem);
+            background: rgba(1, 17, 41, 0.9);
+            text-shadow: 0 0 12px rgba(121, 255, 47, 0.62);
+        }
+
+        th:first-child,
+        td:first-child {
+            border-left: 1px solid rgba(0, 163, 255, 0.28);
+        }
+
+        th:last-child,
+        td:last-child {
+            border-right: 1px solid rgba(0, 163, 255, 0.28);
+        }
+
+        tbody tr {
+            position: relative;
+        }
+
+        tbody td {
+            min-height: 4.4rem;
+            background: rgba(2, 10, 27, 0.8);
+            clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%);
+        }
+
+        tbody tr:first-child td {
+            background: linear-gradient(90deg, rgba(121, 255, 47, 0.2), rgba(2, 10, 27, 0.84));
+        }
+
+        tbody tr:first-child td:first-child {
+            box-shadow: inset 5px 0 0 var(--green);
+        }
+
+        tbody td:nth-child(3) {
+            background: linear-gradient(90deg, rgba(121, 255, 47, 0.14), rgba(2, 10, 27, 0.82));
+            border-left-color: rgba(121, 255, 47, 0.42);
+        }
+
+        tbody td:nth-child(4) {
+            background: linear-gradient(90deg, rgba(25, 194, 255, 0.15), rgba(2, 10, 27, 0.82));
+            border-left-color: rgba(25, 194, 255, 0.44);
+        }
+
+        tbody td:nth-child(5) {
+            background: linear-gradient(90deg, rgba(255, 45, 63, 0.14), rgba(2, 10, 27, 0.84));
+            border-left-color: rgba(255, 45, 63, 0.36);
+        }
+
+        .rank {
+            width: clamp(5rem, 7vw, 7.2rem);
+            color: var(--yellow);
+            font-weight: 900;
+            font-size: clamp(1.3rem, 2.2vw, 2.45rem);
+            text-align: center;
+            text-shadow: 0 0 14px rgba(255, 210, 31, 0.62);
+        }
+
+        .team-name {
+            font-weight: 900;
+            color: var(--text);
+            letter-spacing: 0.06em;
+            font-size: clamp(1.1rem, 1.85vw, 2rem);
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.22);
+        }
+
+        .metric {
+            font-size: clamp(1.9rem, 3.1vw, 3.5rem);
+            font-weight: 900;
+            text-align: center;
+            color: var(--green);
+            text-shadow: 0 0 16px rgba(121, 255, 47, 0.68);
+        }
+
+        .metric.blue {
+            color: var(--cyan);
+            text-shadow: 0 0 16px rgba(0, 163, 255, 0.68);
+        }
+
+        .metric.red {
+            color: var(--red);
+            text-shadow: 0 0 16px rgba(255, 45, 63, 0.62);
+        }
+
+        .admin {
+            padding: 1.1rem;
+            border: 1px solid rgba(121, 255, 47, 0.46);
+            background: rgba(4, 13, 31, 0.72);
+            box-shadow: inset 0 0 0 1px rgba(121, 255, 47, 0.08), var(--shadow);
+            clip-path: polygon(6% 0, 94% 0, 100% 8%, 100% 92%, 94% 100%, 6% 100%, 0 92%, 0 8%);
+            position: sticky;
+            top: 20px;
+        }
+
+        .admin h3 {
+            margin: 0 0 0.9rem;
+            color: var(--text);
+            font-size: clamp(1.25rem, 2vw, 1.65rem);
+            letter-spacing: 0.08em;
+            line-height: 1;
+            text-transform: uppercase;
+            text-shadow: 0 0 14px rgba(121, 255, 47, 0.48);
+        }
+
+        .admin-grid {
+            display: grid;
+            gap: 0.8rem;
+        }
+
+        .field-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 0.65rem;
+        }
+
+        button {
+            min-height: 3.2rem;
+            padding: 0.8rem 1rem;
+            border: 2px solid rgba(121, 255, 47, 0.92);
+            background: rgba(18, 45, 22, 0.58);
+            color: #cfff33;
+            font: inherit;
+            font-size: 0.82rem;
+            font-weight: 900;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            cursor: pointer;
+            clip-path: polygon(7% 0, 93% 0, 100% 28%, 100% 72%, 93% 100%, 7% 100%, 0 72%, 0 28%);
+            box-shadow: var(--glow-green);
+            text-shadow: 0 0 12px rgba(121, 255, 47, 0.75);
+            transition: transform 160ms ease, box-shadow 160ms ease, filter 160ms ease;
+        }
+
+        button:hover,
+        button:focus-visible {
+            transform: translateY(-2px);
+            filter: brightness(1.16);
+            box-shadow: inset 0 0 18px rgba(121, 255, 47, 0.22), 0 0 34px rgba(121, 255, 47, 0.42);
+        }
+
+        .button-secondary {
+            border-color: rgba(0, 184, 255, 0.82);
+            background: rgba(4, 14, 34, 0.62);
+            color: var(--text);
+            box-shadow: var(--glow-blue);
+            text-shadow: 0 0 12px rgba(0, 163, 255, 0.75);
+        }
+
+        .button-danger {
+            border-color: rgba(255, 45, 63, 0.82);
+            background: rgba(62, 8, 18, 0.62);
+            color: #ff7b88;
+            box-shadow: inset 0 0 18px rgba(255, 45, 63, 0.14), 0 0 28px rgba(255, 45, 63, 0.24);
+            text-shadow: 0 0 12px rgba(255, 45, 63, 0.72);
+        }
+
+        .small-note {
+            margin-top: 0.35rem;
+            color: var(--muted);
+            font-size: 0.76rem;
+            line-height: 1.5;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .ticker {
+            display: none;
+            margin-top: 1.4rem;
+            padding: 0.8rem 1rem;
+            overflow: hidden;
+            border: 1px solid rgba(0, 163, 255, 0.24);
+            background: rgba(4, 13, 31, 0.62);
+            color: var(--text);
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            white-space: nowrap;
+            box-shadow: inset 0 0 18px rgba(0, 163, 255, 0.08);
+        }
+
+        .main-grid.is-admin-mode + .ticker {
+            display: block;
+        }
+
+        .ticker span {
+            display: inline-block;
+            animation: ticker 20s linear infinite;
+        }
+
+        @keyframes ticker {
+            from {
+                transform: translateX(100%);
+            }
+
+            to {
+                transform: translateX(-100%);
+            }
+        }
+
+        @media (max-width: 1100px) {
+
+            .main-grid,
+            .main-grid.is-admin-mode {
+                grid-template-columns: 1fr;
+            }
+
+            .admin {
+                position: static;
+            }
+        }
+
+        @media (max-width: 760px) {
+
+            .topbar,
+            .scoreboard-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .topbar {
+                display: grid;
+                grid-template-columns: 1fr;
+                justify-items: center;
+                clip-path: polygon(3% 0, 97% 0, 100% 18%, 100% 82%, 97% 100%, 3% 100%, 0 82%, 0 18%);
+            }
+
+            .brand-mini {
+                justify-content: center;
+                text-align: center;
+            }
+
+            .status-pill {
+                justify-content: center;
+                width: min(100%, 18rem);
+            }
+
+            .scoreboard-header {
+                display: grid;
+            }
+
+            .scoreboard {
+                padding: 0.85rem;
+                clip-path: polygon(3% 0, 97% 0, 100% 3%, 100% 97%, 97% 100%, 3% 100%, 0 97%, 0 3%);
+            }
+
+            .scoreboard-header h2 {
+                font-size: clamp(1.6rem, 9vw, 2.6rem);
+                letter-spacing: 0.08em;
+            }
+
+            .group-select {
+                display: grid;
+                min-width: 0;
+            }
+
+            .field-row {
+                grid-template-columns: 1fr;
+            }
+
+            th:nth-child(5),
+            td:nth-child(5) {
+                display: none;
+            }
+
+            th,
+            td {
+                padding: 0.8rem 0.55rem;
+            }
+
+            .team-name {
+                font-size: clamp(0.92rem, 4.4vw, 1.18rem);
+                letter-spacing: 0.02em;
+            }
+
+            .rank {
+                width: 3.7rem;
+                font-size: clamp(1rem, 4.8vw, 1.35rem);
+            }
+
+            .metric {
+                font-size: clamp(1.35rem, 6vw, 2rem);
+            }
+
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app">
+        <header class="topbar">
+            <div class="brand-mini">
+                <img class="brand-mark" src="../copa_prompts/assets/logo_copa.svg" alt="" aria-hidden="true">
+                Copa de Prompts
+            </div>
+            <div class="status-pill"><span class="status-dot"></span> Placar ao vivo</div>
+        </header>
+
+        <main class="main-grid">
+            <section class="scoreboard">
+                <div class="scoreboard-header">
+                    <h2 id="groupTitle">Grupo 1 · Área Criminal</h2>
+                    <div class="group-select">
+                        <label for="groupFilter">Grupo</label>
+                        <select id="groupFilter"></select>
+                    </div>
+                </div>
+
+                <table aria-label="Tabela de classificação da Copa de Prompts">
+                    <thead>
+                        <tr>
+                            <th>Pos.</th>
+                            <th>Time</th>
+                            <th>Gols</th>
+                            <th>Trave</th>
+                            <th>Fora</th>
+                        </tr>
+                    </thead>
+                    <tbody id="scoreRows"></tbody>
+                </table>
+            </section>
+
+            <aside class="admin" id="adminPanel">
+                <h3>Controle</h3>
+                <div class="admin-grid">
+                    <div>
+                        <label for="teamSelect">Time</label>
+                        <select id="teamSelect"></select>
+                    </div>
+
+                    <div class="field-row">
+                        <div>
+                            <label for="goalsInput">Gols</label>
+                            <input id="goalsInput" type="number" min="0" value="0" />
+                        </div>
+                        <div>
+                            <label for="postInput">Trave</label>
+                            <input id="postInput" type="number" min="0" value="0" />
+                        </div>
+                        <div>
+                            <label for="outInput">Fora</label>
+                            <input id="outInput" type="number" min="0" value="0" />
+                        </div>
+                    </div>
+
+                    <button id="saveScoreBtn">Atualizar placar</button>
+                    <button class="button-secondary" id="goalBtn">+ Gol</button>
+                    <button class="button-secondary" id="postBtn">+ Na trave</button>
+                    <button class="button-secondary" id="outBtn">+ Para fora</button>
+
+                    <hr style="width:100%; border:0; border-top:1px solid rgba(0,168,255,.22);" />
+
+                    <div>
+                        <label for="newTeamName">Adicionar time</label>
+                        <input id="newTeamName" type="text" placeholder="Nome do time" />
+                    </div>
+                    <button class="button-secondary" id="addTeamBtn">Adicionar ao grupo atual</button>
+                    <button class="button-danger" id="deleteTeamBtn">Excluir time selecionado</button>
+                    <button class="button-secondary" id="resetBtn">Restaurar dados iniciais</button>
+
+                    <hr style="width:100%; border:0; border-top:1px solid rgba(0,168,255,.22);" />
+
+                    <button class="button-secondary" id="exportCsvBtn">Exportar CSV</button>
+                    <button class="button-secondary" id="exportJsonBtn">Exportar JSON</button>
+                    <button class="button-secondary" id="importJsonBtn">Importar JSON</button>
+                    <button class="button-secondary" id="exportHistoryBtn">Exportar autosaves</button>
+                    <input class="hidden" id="importJsonInput" type="file" accept="application/json,.json" />
+                    <p class="small-note" id="autosaveStatus">Autosave: aguardando primeiro salvamento.</p>
+
+                    <p class="small-note">
+                        O endereço padrão abre o placar limpo. Abra o controle com <strong>?admin=1</strong>. As
+                        mudanças aparecem na outra janela do mesmo navegador em tempo real.
+                    </p>
+                </div>
+            </aside>
+        </main>
+
+        <div class="ticker">
+            <span>CRIATIVIDADE, ESTRATÉGIA E IA EM CAMPO · PLACAR AO VIVO · COPA DE PROMPTS ·</span>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = "copa-prompts-placar-v1";
+        const SNAPSHOT_KEY = "copa-prompts-placar-snapshots-v1";
+        const AUTO_SAVE_INTERVAL_MS = 5 * 60 * 1000;
+        const MAX_SNAPSHOTS = 96;
+        const channel = "BroadcastChannel" in window ? new BroadcastChannel("copa-prompts-live") : null;
+
+        const initialData = {
+            selectedGroupId: "g1",
+            groups: [
+                {
+                    id: "g1",
+                    name: "Grupo 1",
+                    area: "Área Criminal",
+                    teams: [
+                        team("Progressão dos Prompts"),
+                        team("Dominus Lex"),
+                        team("Equipe na hora"),
+                        team("Filósofos do Direito Penal"),
+                        team("Atlas"),
+                        team("Ocultas"),
+                        team("In dubio pro MP"),
+                        team("ProgAmadores")
+                    ]
+                },
+                {
+                    id: "g2",
+                    name: "Grupo 2",
+                    area: "Área Cível",
+                    teams: [
+                        team("A Grande Família"),
+                        team("Algoritmo da Gameleira"),
+                        team("Canarana Jurídica"),
+                        team("Promptoria da Educação"),
+                        team("Prompt_Gol Futebol Club"),
+                        team("Socioeducação F.C")
+                    ]
+                },
+                {
+                    id: "g3",
+                    name: "Grupo 3",
+                    area: "Interior",
+                    teams: [
+                        team("ML"),
+                        team("NeymarIA"),
+                        team("Balsa FC"),
+                        team("Seringueiros")
+                    ]
+                },
+                {
+                    id: "g4",
+                    name: "Grupo 4",
+                    area: "Área Extrajudicial",
+                    teams: [
+                        team("Guardiões do Erário"),
+                        team("Glow Fingers"),
+                        team("PMA EXTRA"),
+                        team("Promptuário do SUS"),
+                        team("Inteligência Ambiental"),
+                        team("Prompt em Tramitação")
+                    ]
+                },
+                {
+                    id: "g5",
+                    name: "Grupo 5",
+                    area: "Área Meio",
+                    teams: [
+                        team("Dinamite 10"),
+                        team("FiscAIs do Prompt"),
+                        team("MP - Ministério do Prompt"),
+                        team("CyberPrompt"),
+                        team("Mentes Sintéticas"),
+                        team("SeSumiuFoiProDAMP"),
+                        team("Liga da Justiça de Gênero"),
+                        team("Valkírias do Prompt")
+                    ]
+                }
+            ]
+        };
+
+        function team(name) {
+            return {
+                id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+                name,
+                goals: 0,
+                post: 0,
+                out: 0
+            };
+        }
+
+        let data = loadData();
+
+        const params = new URLSearchParams(location.search);
+        const isAdminMode = params.has("admin");
+
+        const groupFilter = document.querySelector("#groupFilter");
+        const teamSelect = document.querySelector("#teamSelect");
+        const groupTitle = document.querySelector("#groupTitle");
+        const scoreRows = document.querySelector("#scoreRows");
+        const adminPanel = document.querySelector("#adminPanel");
+        const goalsInput = document.querySelector("#goalsInput");
+        const postInput = document.querySelector("#postInput");
+        const outInput = document.querySelector("#outInput");
+        const newTeamName = document.querySelector("#newTeamName");
+        const importJsonInput = document.querySelector("#importJsonInput");
+        const autosaveStatus = document.querySelector("#autosaveStatus");
+        const mainGrid = document.querySelector(".main-grid");
+
+        if (isAdminMode) {
+            mainGrid.classList.add("is-admin-mode");
+        } else {
+            mainGrid.classList.add("is-score-mode");
+            adminPanel.classList.add("hidden");
+        }
+
+        function loadData() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (!saved) return structuredCloneSafe(initialData);
+
+            try {
+                return JSON.parse(saved);
+            } catch {
+                return structuredCloneSafe(initialData);
+            }
+        }
+
+        function saveData(shouldBroadcast = true) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            if (shouldBroadcast && channel) {
+                channel.postMessage({ type: "update", data });
+            }
+        }
+
+        function structuredCloneSafe(value) {
+            return JSON.parse(JSON.stringify(value));
+        }
+
+        function getSelectedGroup() {
+            return data.groups.find(group => group.id === data.selectedGroupId) || data.groups[0];
+        }
+
+        function sortTeams(teams) {
+            return [...teams].sort((a, b) => {
+                if (b.goals !== a.goals) return b.goals - a.goals;
+                if (a.out !== b.out) return a.out - b.out;
+                if (b.post !== a.post) return b.post - a.post;
+                return a.name.localeCompare(b.name, "pt-BR");
+            });
+        }
+
+        function render() {
+            renderGroups();
+            renderTeams();
+            renderTable();
+        }
+
+        function renderGroups() {
+            groupFilter.innerHTML = data.groups.map(group => `
+        <option value="${group.id}" ${group.id === data.selectedGroupId ? "selected" : ""}>
+          ${group.name} · ${group.area}
+        </option>
+      `).join("");
+
+            const group = getSelectedGroup();
+            groupTitle.textContent = `${group.name} · ${group.area}`;
+        }
+
+        function renderTeams() {
+            const group = getSelectedGroup();
+            const selectedTeamId = teamSelect.value;
+            const sortedTeams = sortTeams(group.teams);
+            const selectedTeamExists = sortedTeams.some(teamItem => teamItem.id === selectedTeamId);
+
+            teamSelect.innerHTML = sortedTeams.map(teamItem => `
+        <option value="${teamItem.id}">${escapeHtml(teamItem.name)}</option>
+      `).join("");
+
+            if (selectedTeamExists) {
+                teamSelect.value = selectedTeamId;
+            }
+
+            updateInputsFromSelectedTeam();
+        }
+
+        function renderTable() {
+            const group = getSelectedGroup();
+            const sorted = sortTeams(group.teams);
+
+            scoreRows.innerHTML = sorted.map((teamItem, index) => `
+        <tr>
+          <td class="rank">${index + 1}º</td>
+          <td class="team-name">${escapeHtml(teamItem.name)}</td>
+          <td class="metric">${teamItem.goals}</td>
+          <td class="metric blue">${teamItem.post}</td>
+          <td class="metric red">${teamItem.out}</td>
+        </tr>
+      `).join("");
+        }
+
+        function escapeHtml(text) {
+            return String(text)
+                .replaceAll("&", "&amp;")
+                .replaceAll("<", "&lt;")
+                .replaceAll(">", "&gt;")
+                .replaceAll('"', "&quot;")
+                .replaceAll("'", "&#039;");
+        }
+
+        function findSelectedTeam() {
+            const group = getSelectedGroup();
+            return group.teams.find(teamItem => teamItem.id === teamSelect.value) || group.teams[0];
+        }
+
+        function updateInputsFromSelectedTeam() {
+            const selected = findSelectedTeam();
+            if (!selected) return;
+            goalsInput.value = selected.goals;
+            postInput.value = selected.post;
+            outInput.value = selected.out;
+        }
+
+        function updateSelectedTeam(values) {
+            const selected = findSelectedTeam();
+            if (!selected) return;
+
+            selected.goals = clampNumber(values.goals ?? selected.goals);
+            selected.post = clampNumber(values.post ?? selected.post);
+            selected.out = clampNumber(values.out ?? selected.out);
+
+            saveData();
+            render();
+        }
+
+        function clampNumber(value) {
+            const number = Number(value);
+            if (Number.isNaN(number) || number < 0) return 0;
+            return Math.floor(number);
+        }
+
+        function getTimestamp() {
+            return new Date().toISOString().replace("T", " ").slice(0, 19);
+        }
+
+        function getFileTimestamp() {
+            return new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
+        }
+
+        function getScoreRows() {
+            return data.groups.flatMap(group => sortTeams(group.teams).map((teamItem, index) => ({
+                grupo: group.name,
+                area: group.area,
+                posicao: index + 1,
+                time: teamItem.name,
+                gols: teamItem.goals,
+                trave: teamItem.post,
+                fora: teamItem.out
+            })));
+        }
+
+        function escapeCsv(value) {
+            return `"${String(value).replaceAll('"', '""')}"`;
+        }
+
+        function downloadFile(filename, content, type) {
+            const blob = new Blob([content], { type });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            URL.revokeObjectURL(url);
+        }
+
+        function exportCsv() {
+            const headers = ["grupo", "area", "posicao", "time", "gols", "trave", "fora"];
+            const rows = getScoreRows().map(row => headers.map(header => escapeCsv(row[header])).join(","));
+            const csv = [headers.join(","), ...rows].join("\n");
+            downloadFile(`placar-copa-prompts-${getFileTimestamp()}.csv`, csv, "text/csv;charset=utf-8");
+        }
+
+        function exportJson() {
+            const payload = {
+                exportedAt: getTimestamp(),
+                data
+            };
+            downloadFile(
+                `placar-copa-prompts-${getFileTimestamp()}.json`,
+                JSON.stringify(payload, null, 2),
+                "application/json;charset=utf-8"
+            );
+        }
+
+        function getSnapshots() {
+            try {
+                return JSON.parse(localStorage.getItem(SNAPSHOT_KEY)) || [];
+            } catch {
+                return [];
+            }
+        }
+
+        function setSnapshots(snapshots) {
+            localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(snapshots.slice(-MAX_SNAPSHOTS)));
+        }
+
+        function createSnapshot(reason = "manual") {
+            const snapshot = {
+                savedAt: getTimestamp(),
+                reason,
+                data: structuredCloneSafe(data)
+            };
+            const snapshots = getSnapshots();
+            snapshots.push(snapshot);
+            setSnapshots(snapshots);
+            autosaveStatus.textContent = `Autosave: último salvamento em ${snapshot.savedAt}.`;
+        }
+
+        function exportHistory() {
+            const snapshots = getSnapshots();
+            const payload = {
+                exportedAt: getTimestamp(),
+                totalSnapshots: snapshots.length,
+                snapshots
+            };
+            downloadFile(
+                `historico-placar-copa-prompts-${getFileTimestamp()}.json`,
+                JSON.stringify(payload, null, 2),
+                "application/json;charset=utf-8"
+            );
+        }
+
+        function normalizeImportedData(payload) {
+            const importedData = payload?.data || payload;
+            if (!importedData || !Array.isArray(importedData.groups)) {
+                throw new Error("Arquivo inválido.");
+            }
+
+            importedData.groups.forEach(group => {
+                if (!group.id || !group.name || !Array.isArray(group.teams)) {
+                    throw new Error("Arquivo inválido.");
+                }
+
+                group.teams.forEach(teamItem => {
+                    teamItem.id ||= crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random());
+                    teamItem.name = String(teamItem.name || "Time sem nome");
+                    teamItem.goals = clampNumber(teamItem.goals);
+                    teamItem.post = clampNumber(teamItem.post);
+                    teamItem.out = clampNumber(teamItem.out);
+                });
+            });
+
+            importedData.selectedGroupId ||= importedData.groups[0]?.id;
+            return importedData;
+        }
+
+        function importJsonFile(file) {
+            const reader = new FileReader();
+            reader.addEventListener("load", () => {
+                try {
+                    data = normalizeImportedData(JSON.parse(reader.result));
+                    saveData();
+                    createSnapshot("import");
+                    render();
+                    alert("Dados importados com sucesso.");
+                } catch (error) {
+                    alert(`Não foi possível importar o arquivo: ${error.message}`);
+                } finally {
+                    importJsonInput.value = "";
+                }
+            });
+            reader.readAsText(file);
+        }
+
+        function deleteSelectedTeam() {
+            const group = getSelectedGroup();
+            const selected = findSelectedTeam();
+            if (!selected) return;
+
+            const confirmDelete = confirm(`Excluir o time "${selected.name}" do ${group.name}?`);
+            if (!confirmDelete) return;
+
+            group.teams = group.teams.filter(teamItem => teamItem.id !== selected.id);
+            saveData();
+            createSnapshot("delete-team");
+            render();
+        }
+
+        groupFilter.addEventListener("change", () => {
+            data.selectedGroupId = groupFilter.value;
+            saveData();
+            render();
+        });
+
+        teamSelect.addEventListener("change", updateInputsFromSelectedTeam);
+
+        document.querySelector("#saveScoreBtn").addEventListener("click", () => {
+            updateSelectedTeam({
+                goals: goalsInput.value,
+                post: postInput.value,
+                out: outInput.value
+            });
+        });
+
+        document.querySelector("#goalBtn").addEventListener("click", () => {
+            const selected = findSelectedTeam();
+            updateSelectedTeam({ goals: (selected?.goals || 0) + 1 });
+        });
+
+        document.querySelector("#postBtn").addEventListener("click", () => {
+            const selected = findSelectedTeam();
+            updateSelectedTeam({ post: (selected?.post || 0) + 1 });
+        });
+
+        document.querySelector("#outBtn").addEventListener("click", () => {
+            const selected = findSelectedTeam();
+            updateSelectedTeam({ out: (selected?.out || 0) + 1 });
+        });
+
+        document.querySelector("#addTeamBtn").addEventListener("click", () => {
+            const name = newTeamName.value.trim();
+            if (!name) return;
+
+            getSelectedGroup().teams.push(team(name));
+            newTeamName.value = "";
+            saveData();
+            render();
+        });
+
+        document.querySelector("#deleteTeamBtn").addEventListener("click", deleteSelectedTeam);
+
+        document.querySelector("#resetBtn").addEventListener("click", () => {
+            const confirmReset = confirm("Tem certeza que deseja restaurar os dados iniciais?");
+            if (!confirmReset) return;
+
+            data = structuredCloneSafe(initialData);
+            saveData();
+            createSnapshot("reset");
+            render();
+        });
+
+        document.querySelector("#exportCsvBtn").addEventListener("click", exportCsv);
+        document.querySelector("#exportJsonBtn").addEventListener("click", exportJson);
+        document.querySelector("#exportHistoryBtn").addEventListener("click", exportHistory);
+        document.querySelector("#importJsonBtn").addEventListener("click", () => importJsonInput.click());
+        importJsonInput.addEventListener("change", () => {
+            const [file] = importJsonInput.files;
+            if (file) importJsonFile(file);
+        });
+
+        window.addEventListener("storage", event => {
+            if (event.key !== STORAGE_KEY || !event.newValue) return;
+            data = JSON.parse(event.newValue);
+            render();
+        });
+
+        if (channel) {
+            channel.onmessage = event => {
+                if (event.data?.type !== "update") return;
+                data = event.data.data;
+                saveData(false);
+                render();
+            };
+        }
+
+        setInterval(() => createSnapshot("auto"), AUTO_SAVE_INTERVAL_MS);
+        const snapshots = getSnapshots();
+        if (snapshots.length) {
+            autosaveStatus.textContent = `Autosave: último salvamento em ${snapshots.at(-1).savedAt}.`;
+        }
+
+        render();
+    </script>
+</body>
+
+</html>
